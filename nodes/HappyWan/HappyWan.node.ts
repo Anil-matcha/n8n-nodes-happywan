@@ -11,7 +11,7 @@ import {
 import { getTaskResult, pollForResult, submitTask } from '../../utils/MuapiClient';
 
 type Workflow = 'textToVideo' | 'imageToVideo' | 'referenceToVideo' | 'videoEdit';
-type Provider = 'wan' | 'happyHorse';
+type Provider = 'wan' | 'happyHorse' | 'happyWan';
 
 interface EndpointDefinition {
   value: string;
@@ -21,7 +21,13 @@ interface EndpointDefinition {
   promptRequired: boolean;
 }
 
+const HAPPYWAN_MAX_REFERENCES = 50;
+const HAPPYWAN_MAX_DURATION = 45;
+
 const ENDPOINTS: EndpointDefinition[] = [
+  { value: 'happywan-text-to-video', name: 'HappyWan — Text to Video', provider: 'happyWan', workflow: 'textToVideo', promptRequired: true },
+  { value: 'happywan-image-to-video', name: 'HappyWan — Image to Video', provider: 'happyWan', workflow: 'imageToVideo', promptRequired: false },
+  { value: 'happywan-reference-to-video', name: 'HappyWan — Reference to Video (up to 50 references)', provider: 'happyWan', workflow: 'referenceToVideo', promptRequired: true },
   { value: 'wan3.0-text-to-video', name: 'Wan 3.0 — Text to Video', provider: 'wan', workflow: 'textToVideo', promptRequired: true },
   { value: 'wan3.0-image-to-video', name: 'Wan 3.0 — Image to Video', provider: 'wan', workflow: 'imageToVideo', promptRequired: true },
   { value: 'wan3.0-reference-to-video', name: 'Wan 3.0 — Reference to Video', provider: 'wan', workflow: 'referenceToVideo', promptRequired: true },
@@ -49,6 +55,9 @@ function buildPayload(ctx: IExecuteFunctions, itemIndex: number, definition: End
   if (duration !== undefined && definition.provider === 'wan' && (duration < 2 || duration > 30)) {
     throw new NodeOperationError(ctx.getNode(), 'Wan 3.0 duration must be between 2 and 30 seconds.', { itemIndex });
   }
+  if (duration !== undefined && definition.provider === 'happyWan' && (duration < 2 || duration > HAPPYWAN_MAX_DURATION)) {
+    throw new NodeOperationError(ctx.getNode(), `HappyWan duration must be between 2 and ${HAPPYWAN_MAX_DURATION} seconds.`, { itemIndex });
+  }
   if (duration !== undefined && definition.provider === 'happyHorse' && (duration < 3 || duration > 15)) {
     throw new NodeOperationError(ctx.getNode(), 'HappyHorse 1.1 duration must be between 3 and 15 seconds.', { itemIndex });
   }
@@ -62,6 +71,9 @@ function buildPayload(ctx: IExecuteFunctions, itemIndex: number, definition: End
 
   if (definition.provider === 'wan') {
     payload.thinking_mode = get('thinkingMode');
+    payload.enable_audio = get('enableAudio');
+    payload.seed = get('wanSeed');
+  } else if (definition.provider === 'happyWan') {
     payload.enable_audio = get('enableAudio');
     payload.seed = get('wanSeed');
   } else if (definition.workflow === 'referenceToVideo' || definition.workflow === 'videoEdit') {
@@ -87,6 +99,9 @@ function buildPayload(ctx: IExecuteFunctions, itemIndex: number, definition: End
     const videos = definition.provider === 'wan' ? parseUrls(get('referenceVideos')) : [];
     const audios = definition.provider === 'wan' ? parseUrls(get('referenceAudios')) : [];
 
+    if (definition.provider === 'happyWan' && (images.length < 1 || images.length > HAPPYWAN_MAX_REFERENCES)) {
+      throw new NodeOperationError(ctx.getNode(), `HappyWan Reference to Video requires 1 to ${HAPPYWAN_MAX_REFERENCES} reference URLs.`, { itemIndex });
+    }
     if (definition.provider === 'happyHorse' && (images.length < 1 || images.length > 9)) {
       throw new NodeOperationError(ctx.getNode(), 'HappyHorse 1.1 Reference to Video requires 1 to 9 image URLs.', { itemIndex });
     }
@@ -182,7 +197,7 @@ export class HappyWan implements INodeType {
         displayOptions: {
           show: {
             operation: ['submitAndPoll', 'submit'],
-            endpoint: ['wan3.0-image-to-video', 'happy-horse-1.1-image-to-video'],
+            endpoint: ['happywan-image-to-video', 'wan3.0-image-to-video', 'happy-horse-1.1-image-to-video'],
           },
         },
       },
@@ -213,7 +228,7 @@ export class HappyWan implements INodeType {
         displayOptions: {
           show: {
             operation: ['submitAndPoll', 'submit'],
-            endpoint: ['wan3.0-reference-to-video', 'happy-horse-1.1-reference-to-video', 'happy-horse-1.1-video-edit'],
+            endpoint: ['happywan-reference-to-video', 'wan3.0-reference-to-video', 'happy-horse-1.1-reference-to-video', 'happy-horse-1.1-video-edit'],
           },
         },
       },
@@ -260,7 +275,8 @@ export class HappyWan implements INodeType {
         displayName: 'Duration (seconds)',
         name: 'duration',
         type: 'number',
-        typeOptions: { minValue: 2 },
+        typeOptions: { minValue: 2, maxValue: HAPPYWAN_MAX_DURATION },
+        description: 'HappyWan supports up to 45 seconds, Wan 3.0 up to 30, HappyHorse 1.1 3 to 15.',
         default: 5,
         displayOptions: {
           show: {
@@ -282,8 +298,8 @@ export class HappyWan implements INodeType {
         name: 'enableAudio',
         type: 'boolean',
         default: true,
-        description: 'Include generated audio. Wan 3.0 only.',
-        displayOptions: { show: { operation: ['submitAndPoll', 'submit'], endpoint: ['wan3.0-text-to-video', 'wan3.0-image-to-video', 'wan3.0-reference-to-video'] } },
+        description: 'Include generated audio. HappyWan and Wan 3.0 only.',
+        displayOptions: { show: { operation: ['submitAndPoll', 'submit'], endpoint: ['happywan-text-to-video', 'happywan-image-to-video', 'happywan-reference-to-video', 'wan3.0-text-to-video', 'wan3.0-image-to-video', 'wan3.0-reference-to-video'] } },
       },
       {
         displayName: 'Seed',
@@ -294,7 +310,7 @@ export class HappyWan implements INodeType {
         displayOptions: {
           show: {
             operation: ['submitAndPoll', 'submit'],
-            endpoint: ['wan3.0-text-to-video', 'wan3.0-image-to-video', 'wan3.0-reference-to-video'],
+            endpoint: ['happywan-text-to-video', 'happywan-image-to-video', 'happywan-reference-to-video', 'wan3.0-text-to-video', 'wan3.0-image-to-video', 'wan3.0-reference-to-video'],
           },
         },
       },
@@ -351,13 +367,13 @@ export class HappyWan implements INodeType {
     loadOptions: {
       async getResolutions(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
         const endpoint = String(this.getCurrentNodeParameter('endpoint') ?? 'wan3.0-text-to-video');
-        const resolutions = endpoint.startsWith('happy-horse') ? ['720p', '1080p'] : ['480p', '720p', '1080p'];
+        const resolutions = endpoint.startsWith('happy-horse') || endpoint.startsWith('happywan') ? ['720p', '1080p'] : ['480p', '720p', '1080p'];
         return resolutions.map((resolution) => ({ name: resolution, value: resolution }));
       },
       async getAspectRatios(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
         const endpoint = String(this.getCurrentNodeParameter('endpoint') ?? 'wan3.0-text-to-video');
         const ratios = ['16:9', '9:16', '1:1', '4:3', '3:4'];
-        if (!endpoint.startsWith('happy-horse')) ratios.unshift('adaptive');
+        if (!endpoint.startsWith('happy-horse') && !endpoint.startsWith('happywan')) ratios.unshift('adaptive');
         return ratios.map((ratio) => ({ name: ratio, value: ratio }));
       },
     },
