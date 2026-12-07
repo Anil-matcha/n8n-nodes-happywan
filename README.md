@@ -1,12 +1,12 @@
 # n8n-nodes-happywan — HappyWan 1.0 API (Happy-Wan 1.0 API) n8n Node
 
-> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI** with 10 dedicated endpoints (**HappyWan** and **HappyWan Prime**: text-to-video, image-to-video, reference-to-video, video edit and extend; **clips up to 45 seconds**), alongside the **Wan 3.0** and **HappyHorse 1.1** model families it builds on. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI n8n docs](https://muapi.ai/docs/n8n).
+> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI** with 15 dedicated endpoints (**HappyWan**, **HappyWan Prime** and **HappyWan Spicy**: text-to-video, image-to-video, reference-to-video, video edit and extend; **clips up to 45 seconds**), alongside the **Wan 3.0** and **HappyHorse 1.1** model families it builds on. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI n8n docs](https://muapi.ai/docs/n8n).
 
 n8n community node for generating videos with HappyWan, Wan 3.0 and HappyHorse 1.1 through [MuAPI](https://muapi.ai). The node supports asynchronous submit-and-poll generation and separate task submission and result polling operations.
 
 ## Related Projects
 
-- [HappyWan 1.0 API (Happy-Wan 1.0 API) on MuAPI](https://muapi.ai/happywan) — HappyWan and HappyWan Prime (text, image, reference to video, video edit, extend; 45-second clips), Wan 3.0 and HappyHorse 1.1.
+- [HappyWan 1.0 API (Happy-Wan 1.0 API) on MuAPI](https://muapi.ai/happywan) — HappyWan, HappyWan Prime and HappyWan Spicy (text, image, reference to video, video edit, extend; 45-second clips), Wan 3.0 and HappyHorse 1.1.
 - [HappyWan Spicy API](https://muapi.ai/happywan-spicy) — high-intensity Wan 3.0 Spicy tier.
 - [HappyWan-API](https://github.com/Anil-matcha/HappyWan-API) — Python client and cURL examples for text, image and reference to video.
 - [happywan-comfyui](https://github.com/Anil-matcha/happywan-comfyui) — HappyWan-API ComfyUI nodes.
@@ -35,6 +35,11 @@ n8n community node for generating videos with HappyWan, Wan 3.0 and HappyHorse 1
 | HappyWan Prime | Reference to Video | `happywan-prime-reference-to-video` |
 | HappyWan Prime | Video Edit | `happywan-prime-video-edit` |
 | HappyWan Prime | Extend Video | `happywan-prime-extend` |
+| HappyWan Spicy | Text to Video | `happywan-spicy-text-to-video` |
+| HappyWan Spicy | Image to Video | `happywan-spicy-image-to-video` |
+| HappyWan Spicy | Reference to Video | `happywan-spicy-reference-to-video` |
+| HappyWan Spicy | Video Edit | `happywan-spicy-video-edit` |
+| HappyWan Spicy | Extend Video | `happywan-spicy-extend` |
 | Wan 3.0 | Text to Video | `wan3.0-text-to-video` |
 | Wan 3.0 | Image to Video | `wan3.0-image-to-video` |
 | Wan 3.0 | Reference to Video | `wan3.0-reference-to-video` |
@@ -43,9 +48,9 @@ n8n community node for generating videos with HappyWan, Wan 3.0 and HappyHorse 1
 | HappyHorse 1.1 | Reference to Video | `happy-horse-1.1-reference-to-video` |
 | HappyHorse 1.1 | Video Edit | `happy-horse-1.1-video-edit` |
 
-### HappyWan and HappyWan Prime
+### HappyWan, HappyWan Prime and HappyWan Spicy
 
-HappyWan has a Standard and a Prime tier, exposed as separate endpoints in the **Endpoint** dropdown (`happywan-*` and `happywan-prime-*`); both use the same request fields.
+HappyWan has Standard, Prime and Spicy tiers, exposed as separate endpoints in the **Endpoint** dropdown (`happywan-*`, `happywan-prime-*` and `happywan-spicy-*`); all use the same request fields.
 
 - **Text to Video**: `prompt` (required), `aspect_ratio` (adaptive, 21:9, 16:9, 4:3, 1:1, 3:4, 9:16; default 16:9), `duration`.
 - **Image to Video**: `image_url` (required, first frame), optional `last_image`, optional `prompt`, `aspect_ratio` (default adaptive), `duration`.
@@ -55,7 +60,7 @@ HappyWan has a Standard and a Prime tier, exposed as separate endpoints in the *
 
 All HappyWan endpoints also accept `resolution` (480p, 720p, 1080p; default 720p) and `audio` (default true, free). `duration` is 2 to 45 seconds, or -1 to let the model choose (Video Edit has no duration).
 
-Pricing per billed second: Standard $0.05 / $0.10 / $0.20 at 480p / 720p / 1080p; Prime $0.075 / $0.15 / $0.30. Video Edit, Extend and Reference to Video with input videos also bill the input-video seconds.
+Pricing per billed second: Standard $0.05 / $0.10 / $0.20 at 480p / 720p / 1080p; Prime $0.075 / $0.15 / $0.30; Spicy $0.0575 / $0.115 / $0.23 (15% above Standard). Video Edit, Extend and Reference to Video with input videos also bill the input-video seconds.
 
 Wan 3.0 reference generation accepts up to 10 image, 5 video, and 5 audio URLs. HappyHorse 1.1 reference generation takes 1–9 image URLs. Image, video and audio URLs must be publicly accessible by MuAPI.
 
@@ -99,7 +104,7 @@ Looking for an **uncensored HappyWan API** or **HappyWan Spicy API**? On MuAPI, 
 | `wan3.0-spicy-image-to-video` | Start image + prompt |
 | `wan3.0-spicy-reference-to-video` | Reference images / videos / audio + prompt |
 
-The routes are the same MuAPI submit-and-poll flow as the standard endpoints; only the model route changes. The nodes/tools in this package cover HappyWan, HappyWan Prime, Wan 3.0 and HappyHorse 1.1 routes (not Spicy); for Wan 3.0 Spicy use the routes above directly or the [HappyWan-API Python client](https://github.com/Anil-matcha/HappyWan-API). Details: [Wan Spicy API on MuAPI](https://muapi.ai/wan-spicy).
+The routes are the same MuAPI submit-and-poll flow as the standard endpoints; only the model route changes. The nodes/tools in this package cover HappyWan, HappyWan Prime, HappyWan Spicy, Wan 3.0 and HappyHorse 1.1 routes (not the Wan 3.0 Spicy routes); for Wan 3.0 Spicy use the routes above directly or the [HappyWan-API Python client](https://github.com/Anil-matcha/HappyWan-API). Details: [Wan Spicy API on MuAPI](https://muapi.ai/wan-spicy).
 
 > **Content policy:** Spicy is a separate model tier, not a moderation bypass and not an anything-goes endpoint. Output must comply with MuAPI's terms and applicable law. Do not generate content involving minors, non-consensual imagery or other prohibited material.
 
