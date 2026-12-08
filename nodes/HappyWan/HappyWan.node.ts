@@ -32,11 +32,12 @@ const happyWanEndpoints = (prefix: string, label: string): EndpointDefinition[] 
   { value: `${prefix}-extend`, name: `${label} — Extend Video`, provider: 'happyWan', workflow: 'extend', promptRequired: false },
 ];
 
-// Standard, Prime (higher quality, 1.5x price) and Spicy (standard +15%) tiers share the same request schema.
+// Standard, Prime (higher quality, 1.5x price) and Spicy (standard +15%) and Prime Spicy (Prime +15%) tiers share the same request schema.
 const HAPPYWAN_ENDPOINTS: EndpointDefinition[] = [
   ...happyWanEndpoints('happywan', 'HappyWan'),
   ...happyWanEndpoints('happywan-prime', 'HappyWan Prime'),
   ...happyWanEndpoints('happywan-spicy', 'HappyWan Spicy'),
+  ...happyWanEndpoints('happywan-prime-spicy', 'HappyWan Prime Spicy'),
 ];
 
 const ENDPOINTS: EndpointDefinition[] = [
@@ -162,7 +163,7 @@ export class HappyWan implements INodeType {
     group: ['transform'],
     version: 1,
     subtitle: '={{$parameter["endpoint"] || $parameter["operation"]}}',
-    description: 'Generate videos with HappyWan, HappyWan Prime, HappyWan Spicy, Wan 3.0 and HappyHorse 1.1 through MuAPI',
+    description: 'Generate videos with HappyWan, HappyWan Prime, HappyWan Spicy, HappyWan Prime Spicy, Wan 3.0 and HappyHorse 1.1 through MuAPI',
     defaults: { name: 'HappyWan' },
     inputs: ['main'],
     outputs: ['main'],

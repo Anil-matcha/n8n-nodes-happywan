@@ -1,6 +1,6 @@
 # n8n-nodes-happywan — HappyWan 1.0 API (Happy-Wan 1.0 API) n8n Node
 
-> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI** with 15 dedicated endpoints (**HappyWan**, **HappyWan Prime** and **HappyWan Spicy**: text-to-video, image-to-video, reference-to-video, video edit and extend; **clips up to 45 seconds**), alongside the **Wan 3.0** and **HappyHorse 1.1** model families it builds on. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI n8n docs](https://muapi.ai/docs/n8n).
+> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI** with 20 dedicated endpoints (**HappyWan**, **HappyWan Prime**, **HappyWan Spicy** and **HappyWan Prime Spicy**: text-to-video, image-to-video, reference-to-video, video edit and extend; **clips up to 45 seconds**), alongside the **Wan 3.0** and **HappyHorse 1.1** model families it builds on. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI n8n docs](https://muapi.ai/docs/n8n).
 
 n8n community node for generating videos with HappyWan, Wan 3.0 and HappyHorse 1.1 through [MuAPI](https://muapi.ai). The node supports asynchronous submit-and-poll generation and separate task submission and result polling operations.
 
@@ -40,6 +40,11 @@ n8n community node for generating videos with HappyWan, Wan 3.0 and HappyHorse 1
 | HappyWan Spicy | Reference to Video | `happywan-spicy-reference-to-video` |
 | HappyWan Spicy | Video Edit | `happywan-spicy-video-edit` |
 | HappyWan Spicy | Extend Video | `happywan-spicy-extend` |
+| HappyWan Prime Spicy | Text to Video | `happywan-prime-spicy-text-to-video` |
+| HappyWan Prime Spicy | Image to Video | `happywan-prime-spicy-image-to-video` |
+| HappyWan Prime Spicy | Reference to Video | `happywan-prime-spicy-reference-to-video` |
+| HappyWan Prime Spicy | Video Edit | `happywan-prime-spicy-video-edit` |
+| HappyWan Prime Spicy | Extend Video | `happywan-prime-spicy-extend` |
 | Wan 3.0 | Text to Video | `wan3.0-text-to-video` |
 | Wan 3.0 | Image to Video | `wan3.0-image-to-video` |
 | Wan 3.0 | Reference to Video | `wan3.0-reference-to-video` |
@@ -50,7 +55,7 @@ n8n community node for generating videos with HappyWan, Wan 3.0 and HappyHorse 1
 
 ### HappyWan, HappyWan Prime and HappyWan Spicy
 
-HappyWan has Standard, Prime and Spicy tiers, exposed as separate endpoints in the **Endpoint** dropdown (`happywan-*`, `happywan-prime-*` and `happywan-spicy-*`); all use the same request fields.
+HappyWan has Standard, Prime, Spicy and Prime Spicy tiers, exposed as separate endpoints in the **Endpoint** dropdown (`happywan-*`, `happywan-prime-*`, `happywan-spicy-*` and `happywan-prime-spicy-*`); all use the same request fields.
 
 - **Text to Video**: `prompt` (required), `aspect_ratio` (adaptive, 21:9, 16:9, 4:3, 1:1, 3:4, 9:16; default 16:9), `duration`.
 - **Image to Video**: `image_url` (required, first frame), optional `last_image`, optional `prompt`, `aspect_ratio` (default adaptive), `duration`.
@@ -60,7 +65,7 @@ HappyWan has Standard, Prime and Spicy tiers, exposed as separate endpoints in t
 
 All HappyWan endpoints also accept `resolution` (480p, 720p, 1080p; default 720p) and `audio` (default true, free). `duration` is 2 to 45 seconds, or -1 to let the model choose (Video Edit has no duration).
 
-Pricing per billed second: Standard $0.05 / $0.10 / $0.20 at 480p / 720p / 1080p; Prime $0.075 / $0.15 / $0.30; Spicy $0.0575 / $0.115 / $0.23 (15% above Standard). Video Edit, Extend and Reference to Video with input videos also bill the input-video seconds.
+Pricing per billed second: Standard $0.05 / $0.10 / $0.20 at 480p / 720p / 1080p; Prime $0.075 / $0.15 / $0.30; Spicy $0.0575 / $0.115 / $0.23 (15% above Standard); Prime Spicy $0.08625 / $0.1725 / $0.345 (15% above Prime). Video Edit, Extend and Reference to Video with input videos also bill the input-video seconds.
 
 Wan 3.0 reference generation accepts up to 10 image, 5 video, and 5 audio URLs. HappyHorse 1.1 reference generation takes 1–9 image URLs. Image, video and audio URLs must be publicly accessible by MuAPI.
 
