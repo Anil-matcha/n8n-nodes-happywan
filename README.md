@@ -53,6 +53,8 @@ n8n community node for generating videos with HappyWan, Wan 3.0 and HappyHorse 1
 | HappyHorse 1.1 | Reference to Video | `happy-horse-1.1-reference-to-video` |
 | HappyHorse 1.1 | Video Edit | `happy-horse-1.1-video-edit` |
 
+**4K SDR and HDR (HappyWan Prime and Prime Spicy only):** on the `happywan-prime-*` and `happywan-prime-spicy-*` operations, `Resolution` also offers `4K`, which reveals a `Dynamic Range` option (`SDR` or `HDR`; HDR is 4K only and returns a 10-bit H.265 MP4). At 4K, text-to-video and reference-to-video also offer the `UHD` (3840x2160) and `DCI` (4096x2160) aspect ratios; use `adaptive` for first/last-frame image to video. 4K costs $0.55 / $0.633 per second (SDR / HDR) on Prime and $0.6325 / $0.728 on Prime Spicy. Standard and Spicy stay at 480p-1080p.
+
 ### HappyWan, HappyWan Prime and HappyWan Spicy
 
 HappyWan has Standard, Prime, Spicy and Prime Spicy tiers, exposed as separate endpoints in the **Endpoint** dropdown (`happywan-*`, `happywan-prime-*`, `happywan-spicy-*` and `happywan-prime-spicy-*`); all use the same request fields.

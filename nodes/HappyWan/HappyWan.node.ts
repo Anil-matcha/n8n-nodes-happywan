@@ -51,6 +51,9 @@ const ENDPOINTS: EndpointDefinition[] = [
   { value: 'happy-horse-1.1-video-edit', name: 'HappyHorse 1.1 — Video Edit', provider: 'happyHorse', workflow: 'videoEdit', promptRequired: true },
 ];
 
+// HappyWan Prime and Prime Spicy only: 4K output (SDR or HDR; HDR is 4K only and returns a 10-bit H.265 MP4).
+const isPrimeEndpoint = (endpoint: string): boolean => endpoint.startsWith('happywan-prime');
+
 const endpointsWhere = (predicate: (definition: EndpointDefinition) => boolean): string[] =>
   ENDPOINTS.filter(predicate).map(({ value }) => value);
 
@@ -68,6 +71,9 @@ function buildPayload(ctx: IExecuteFunctions, itemIndex: number, definition: End
   }
 
   const resolution = String(get('resolution') ?? '720p');
+  if (resolution === '4K' && !isPrimeEndpoint(definition.value)) {
+    throw new NodeOperationError(ctx.getNode(), '4K is only available on HappyWan Prime and HappyWan Prime Spicy.', { itemIndex });
+  }
   const hasDuration = definition.workflow !== 'videoEdit';
   const duration = hasDuration ? Number(get('duration')) : undefined;
   if (duration !== undefined && definition.provider === 'wan' && (duration < 2 || duration > 30)) {
@@ -91,6 +97,17 @@ function buildPayload(ctx: IExecuteFunctions, itemIndex: number, definition: End
     payload.aspect_ratio = get('aspectRatio');
   }
   if (prompt) payload.prompt = prompt;
+  if (isPrimeEndpoint(definition.value)) {
+    const dynamicRange = resolution === '4K' ? String(get('dynamicRange') ?? 'sdr') : 'sdr';
+    if (resolution === '4K') payload.dynamic_range = dynamicRange;
+    const ratio = String(payload.aspect_ratio ?? '');
+    if ((ratio === 'UHD' || ratio === 'DCI') && resolution !== '4K') {
+      throw new NodeOperationError(ctx.getNode(), 'The UHD and DCI aspect ratios require 4K resolution.', { itemIndex });
+    }
+    if ((ratio === 'UHD' || ratio === 'DCI') && definition.workflow === 'imageToVideo') {
+      throw new NodeOperationError(ctx.getNode(), 'First/last-frame image to video does not support UHD or DCI; use adaptive at 4K.', { itemIndex });
+    }
+  }
 
   if (definition.provider === 'wan') {
     payload.thinking_mode = get('thinkingMode');
@@ -279,6 +296,24 @@ export class HappyWan implements INodeType {
         displayOptions: { show: { operation: ['submitAndPoll', 'submit'] } },
       },
       {
+        displayName: 'Dynamic Range',
+        name: 'dynamicRange',
+        type: 'options',
+        options: [
+          { name: 'SDR', value: 'sdr' },
+          { name: 'HDR (10-bit H.265)', value: 'hdr' },
+        ],
+        default: 'sdr',
+        description: '4K only: SDR, or HDR for a 10-bit H.265 MP4. Available on HappyWan Prime and Prime Spicy.',
+        displayOptions: {
+          show: {
+            operation: ['submitAndPoll', 'submit'],
+            endpoint: endpointsWhere((d) => isPrimeEndpoint(d.value)),
+            resolution: ['4K'],
+          },
+        },
+      },
+      {
         displayName: 'Aspect Ratio',
         name: 'aspectRatio',
         type: 'options',
@@ -402,6 +437,7 @@ export class HappyWan implements INodeType {
       async getResolutions(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
         const endpoint = String(this.getCurrentNodeParameter('endpoint') ?? 'wan3.0-text-to-video');
         const resolutions = endpoint.startsWith('happy-horse') ? ['720p', '1080p'] : ['480p', '720p', '1080p'];
+        if (isPrimeEndpoint(endpoint)) resolutions.push('4K');
         return resolutions.map((resolution) => ({ name: resolution, value: resolution }));
       },
       async getAspectRatios(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
@@ -409,6 +445,7 @@ export class HappyWan implements INodeType {
         const ratios = ['16:9', '9:16', '1:1', '4:3', '3:4'];
         if (endpoint.startsWith('happywan')) ratios.unshift('adaptive', '21:9');
         else if (!endpoint.startsWith('happy-horse')) ratios.unshift('adaptive');
+        if (isPrimeEndpoint(endpoint)) ratios.push('UHD', 'DCI');
         return ratios.map((ratio) => ({ name: ratio, value: ratio }));
       },
     },
